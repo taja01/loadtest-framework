@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/LoadTestFramework/LoadTestFramework.csproj" />
+  <Project Path="test/LoadTestFramework.Tests/LoadTestFramework.Tests.csproj" />
+</Solution>

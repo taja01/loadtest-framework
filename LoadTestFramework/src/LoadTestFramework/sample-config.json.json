@@ -1,0 +1,27 @@
+{
+  "Concurrency": 10,
+  "DurationSeconds": 60,
+  "Scenarios": [
+    {
+      "Name": "GetUserProfile",
+      "Steps": [
+        {
+          "Request": {
+            "Method": "GET",
+            "Url": "https://api.example.com/user/123"
+          },
+          "Validators": [
+            {
+              "Type": "StatusCode",
+              "Expected": 200
+            },
+            {
+              "Type": "BodyContains",
+              "Expected": "\"id\":123"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
