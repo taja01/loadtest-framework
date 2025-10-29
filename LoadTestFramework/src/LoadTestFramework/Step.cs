@@ -3,14 +3,14 @@ using Microsoft.Extensions.Logging;
 
 namespace LoadTestFramework
 {
-    public class Step(HttpRequestMessage request, List<IValidator> validators, ILogger<Step> logger)
+    public class Step(HttpRequestMessage request, List<IValidator> validators, ILogger<Step> logger, HttpClient? httpClient = null)
     {
         public HttpRequestMessage Request { get; set; } = request;
         public List<IValidator> Validators { get; set; } = validators;
 
         public async Task ExecuteAsync(CancellationToken cancellationToken)
         {
-            using var client = new HttpClient();
+            var client = httpClient ?? new HttpClient();
             HttpResponseMessage? response = null;
             try
             {
