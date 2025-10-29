@@ -1,0 +1,27 @@
+{
+  "Concurrency": 5,
+  "DurationSeconds": 30,
+  "Scenarios": [
+    {
+      "Name": "GetPet",
+      "Steps": [
+        {
+          "Request": {
+            "Method": "GET",
+            "Url": "https://petstore3.swagger.io/api/v3/pet/1"
+          },
+          "Validators": [
+            {
+              "Type": "StatusCode",
+              "Parameters": { "Expected": "200" }
+            },
+            {
+              "Type": "BodyContains",
+              "Parameters": { "Expected": "\"status\":\"available\"" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

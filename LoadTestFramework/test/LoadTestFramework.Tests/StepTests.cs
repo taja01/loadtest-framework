@@ -1,8 +1,13 @@
-﻿using LoadTestFramework.Validators;
+﻿using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using LoadTestFramework.Validators;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
-using System.ComponentModel.DataAnnotations;
-using System.Net;
+using NUnit.Framework;
 
 namespace LoadTestFramework.Tests
 {
@@ -11,7 +16,7 @@ namespace LoadTestFramework.Tests
     {
         private class FakeHttpMessageHandler : HttpMessageHandler
         {
-            private readonly HttpResponseMessage _response;
+            private readonly HttpResponseMessage? _response;
             private readonly Exception? _exception;
 
             public FakeHttpMessageHandler(HttpResponseMessage response)
@@ -28,7 +33,7 @@ namespace LoadTestFramework.Tests
             {
                 if (_exception != null)
                     throw _exception;
-                return Task.FromResult(_response);
+                return Task.FromResult(_response!);
             }
         }
 
@@ -43,12 +48,19 @@ namespace LoadTestFramework.Tests
             var handler = new FakeHttpMessageHandler(response);
             var client = new HttpClient(handler);
 
-            var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
             var validator = Substitute.For<IValidator>();
             validator.ValidateAsync(Arg.Any<HttpResponseMessage>()).Returns(Task.FromResult(true));
             var logger = Substitute.For<ILogger<Step>>();
 
-            var step = new Step(request, new List<IValidator> { validator }, logger, client);
+            var step = new Step(
+                HttpMethod.Get,
+                "http://test",
+                new List<IValidator> { validator },
+                logger,
+                null, // headers
+                null, // body
+                client
+            );
 
             // Act
             await step.ExecuteAsync(CancellationToken.None);
@@ -82,12 +94,19 @@ namespace LoadTestFramework.Tests
             var handler = new FakeHttpMessageHandler(response);
             var client = new HttpClient(handler);
 
-            var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
             var validator = Substitute.For<IValidator>();
             validator.ValidateAsync(Arg.Any<HttpResponseMessage>()).Returns(Task.FromResult(false));
             var logger = Substitute.For<ILogger<Step>>();
 
-            var step = new Step(request, new List<IValidator> { validator }, logger, client);
+            var step = new Step(
+                HttpMethod.Get,
+                "http://test",
+                new List<IValidator> { validator },
+                logger,
+                null, // headers
+                null, // body
+                client
+            );
 
             // Act
             await step.ExecuteAsync(CancellationToken.None);
@@ -111,10 +130,17 @@ namespace LoadTestFramework.Tests
             var handler = new FakeHttpMessageHandler(exception);
             var client = new HttpClient(handler);
 
-            var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
             var logger = Substitute.For<ILogger<Step>>();
 
-            var step = new Step(request, new List<IValidator>(), logger, client);
+            var step = new Step(
+                HttpMethod.Get,
+                "http://test",
+                new List<IValidator>(),
+                logger,
+                null, // headers
+                null, // body
+                client
+            );
 
             // Act
             await step.ExecuteAsync(CancellationToken.None);
