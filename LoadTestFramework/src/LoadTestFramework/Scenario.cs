@@ -5,7 +5,7 @@
         public string Name { get; set; } = name;
         public List<Step> Steps { get; set; } = steps;
 
-        public async Task ExecuteAsync(CancellationToken cancellationToken)
+        public virtual async Task ExecuteAsync(CancellationToken cancellationToken)
         {
             foreach (var step in Steps)
             {
