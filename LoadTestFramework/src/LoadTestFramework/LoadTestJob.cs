@@ -1,16 +1,22 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using LoadTestFramework.Metrics;
+using Microsoft.Extensions.Logging;
 
 namespace LoadTestFramework
 {
-    public class LoadTestJob(int concurrency, TimeSpan duration, List<Scenario> scenarios, ILogger<LoadTestJob> logger)
+    public class LoadTestJob(
+        int concurrency,
+        TimeSpan duration,
+        List<Scenario> scenarios,
+        MetricsCollector metricsCollector,
+        ILogger<LoadTestJob> logger)
     {
-        public int Concurrency { get; set; } = concurrency;
-        public TimeSpan Duration { get; set; } = duration;
-        public List<Scenario> Scenarios { get; set; } = scenarios;
+        public int Concurrency { get; } = concurrency;
+        public TimeSpan Duration { get; } = duration;
+        public List<Scenario> Scenarios { get; } = scenarios;
 
         public async Task RunAsync()
         {
-            logger.LogWarning("Starting load test: {Concurrency} users for {Duration.TotalSeconds} seconds.", Concurrency, Duration.TotalSeconds);
+            logger.LogInformation("Starting load test: {Concurrency} users for {Duration} seconds.", Concurrency, Duration.TotalSeconds);
 
             var cts = new CancellationTokenSource(Duration);
             var tasks = new List<Task>();
@@ -23,7 +29,19 @@ namespace LoadTestFramework
                     {
                         foreach (var scenario in Scenarios)
                         {
-                            await scenario.ExecuteAsync(cts.Token);
+                            var start = DateTime.UtcNow;
+                            try
+                            {
+                                await scenario.ExecuteAsync(cts.Token);
+                                var elapsed = DateTime.UtcNow - start;
+                                metricsCollector.RecordResponse(elapsed, true);
+                            }
+                            catch (Exception ex)
+                            {
+                                var elapsed = DateTime.UtcNow - start;
+                                metricsCollector.RecordResponse(elapsed, false, ex.Message);
+                                logger.LogError(ex, "Scenario execution failed.");
+                            }
                         }
                     }
                 }, cts.Token));
@@ -31,7 +49,7 @@ namespace LoadTestFramework
 
             await Task.WhenAll(tasks);
 
-            logger.LogWarning("Load test completed.");
+            logger.LogInformation("Load test completed.");
         }
     }
 }

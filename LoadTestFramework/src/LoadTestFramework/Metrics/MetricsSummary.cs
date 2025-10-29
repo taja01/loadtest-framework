@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace LoadTestFramework.Metrics
+﻿namespace LoadTestFramework.Metrics
 {
-    internal class MetricsSummary
+    public class MetricsSummary
     {
+        public int TotalRequests { get; set; }
+        public int SuccessCount { get; set; }
+        public int FailureCount { get; set; }
+        public double AverageResponseTimeMs { get; set; }
+        public string[]? Errors { get; set; }
     }
 }

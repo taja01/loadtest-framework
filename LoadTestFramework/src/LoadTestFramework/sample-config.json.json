@@ -1,23 +1,26 @@
 {
-  "Concurrency": 10,
-  "DurationSeconds": 60,
+  "Concurrency": 5,
+  "DurationSeconds": 30,
   "Scenarios": [
     {
-      "Name": "GetUserProfile",
+      "Name": "GetUser",
       "Steps": [
         {
           "Request": {
             "Method": "GET",
-            "Url": "https://api.example.com/user/123"
+            "Url": "https://api.example.com/user/1",
+            "Headers": {
+              "Authorization": "Bearer token"
+            }
           },
           "Validators": [
             {
               "Type": "StatusCode",
-              "Expected": 200
+              "Parameters": { "Expected": "200" }
             },
             {
               "Type": "BodyContains",
-              "Expected": "\"id\":123"
+              "Parameters": { "Expected": "\"id\":1" }
             }
           ]
         }

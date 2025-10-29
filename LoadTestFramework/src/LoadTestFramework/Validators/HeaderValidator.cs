@@ -2,7 +2,7 @@
 
 namespace LoadTestFramework.Validators
 {
-    public class HeaderValidator(string headerName, ILogger<HeaderValidator> logger, string? expectedValue = null) : IValidator
+    public class HeaderValidator(ILogger<HeaderValidator> logger, string headerName, string? expectedValue = null) : IValidator
     {
         public Task<bool> ValidateAsync(HttpResponseMessage response)
         {

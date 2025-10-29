@@ -1,12 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Text.Json;
 
 namespace LoadTestFramework.Configuration
 {
-    internal class ConfigLoader
+    public static class ConfigLoader
     {
+        public static async Task<LoadTestConfig> LoadAsync(string filePath)
+        {
+            using var stream = File.OpenRead(filePath);
+            var config = await JsonSerializer.DeserializeAsync<LoadTestConfig>(stream, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+            return config;
+        }
     }
 }
