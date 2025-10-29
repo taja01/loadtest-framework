@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using LoadTestFramework.Configuration;
+﻿using LoadTestFramework.Configuration;
 using LoadTestFramework.Validators;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
-using NUnit.Framework;
 
 namespace LoadTestFramework.Tests
 {
