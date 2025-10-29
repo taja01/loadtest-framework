@@ -1,12 +1,35 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using LoadTestFramework.Validators;
+using Microsoft.Extensions.Logging;
 
 namespace LoadTestFramework
 {
-    internal class Step
+    public class Step(HttpRequestMessage request, List<IValidator> validators, ILogger<Step> logger)
     {
+        public HttpRequestMessage Request { get; set; } = request;
+        public List<IValidator> Validators { get; set; } = validators;
+
+        public async Task ExecuteAsync(CancellationToken cancellationToken)
+        {
+            using var client = new HttpClient();
+            HttpResponseMessage? response = null;
+            try
+            {
+                response = await client.SendAsync(Request, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Request failed: {ex.Message}", ex.Message);
+                return;
+            }
+
+            foreach (var validator in Validators)
+            {
+                var isValid = await validator.ValidateAsync(response);
+                if (!isValid)
+                {
+                    logger.LogWarning("Validation failed for step: {Request.RequestUri}", Request.RequestUri);
+                }
+            }
+        }
     }
 }

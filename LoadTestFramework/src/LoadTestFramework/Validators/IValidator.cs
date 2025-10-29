@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace LoadTestFramework.Validators
+﻿namespace LoadTestFramework.Validators
 {
-    internal interface IValidator
+    public interface IValidator
     {
+        Task<bool> ValidateAsync(HttpResponseMessage response);
     }
 }
